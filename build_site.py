@@ -2,7 +2,7 @@
 """Build the website into _site/ from family-tree/output/people.json. Standard library only."""
 import collections as C, html, json, re, shutil, unicodedata
 from pathlib import Path
-import maps, stats
+import graves, maps, stats
 
 ROOT = Path(__file__).resolve().parent
 OUT = ROOT / '_site'
@@ -117,6 +117,7 @@ def person(p):
     o.append(f'<p class="sub">{e("; ".join(sub))}</p>' if sub else '')
     facts = [(l, ', '.join(x for x in (when(p['events'][k]), p['events'][k].get('place')) if x)) for k, l in FACTS if k in p['events']]
     if facts: o.append('<dl class="facts">' + ''.join(f'<div><dt>{l}</dt><dd>{e(v)}</dd></div>' for l, v in facts) + '</dl>')
+    o.append(graves.note(p))
     if p['biography']: o.append(f'<section class="bio"><p>{e(p["biography"])}</p></section>')
     elif not p['hasEntry']:
         o.append(f'<p class="note">Phil’s research has no separate entry for this person. They are {e({"listed as a child": "listed among the children", "named as spouse": "named as a spouse", }.get(p["basis"], "named as a parent"))} in a relative’s entry.</p>')
@@ -199,8 +200,11 @@ def main():
     for v in ('Preston Capes', 'Little Preston'): body += f'<h3>{v}</h3>' + listing([k for k in rest if k[1] == v and not street.match(k[0])])
     page('houses/index.html', 'Houses and farms', f'<h1>Houses and farms</h1><p class="sub">Who lived where, with the number of recorded residents. House names are as Phil recorded them.</p>{body}</section>', 'Maps of Preston Capes and Little Preston, with the recorded residents of each house and farm.')
 
-    # charts and records
+    # churchyard, charts and records
+    yard, buried = graves.body(P, link)
+    page('churchyard/index.html', 'Churchyard', yard, 'Who is named on the memorials in Preston Capes churchyard, by plot number.')
     body, warn = stats.village(P, DATA['families'], link)
+    body += f'<section><h2>The churchyard</h2><p>{buried} people have a recorded memorial at the church. <a href="/churchyard/">Find them by plot number</a></p></section>'
     for x in warn: print('CHECK THE RECORDS PAGE:', x)
     page('records/index.html', 'Village records', body, 'Population, weddings, lifetimes, record holders and stories from four centuries of Preston Capes.')
 

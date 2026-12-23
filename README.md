@@ -31,6 +31,12 @@ Use the `reason` column to say why, and where the evidence is.
 
 Add a row to `map-data/places.csv` with the house name and village exactly as they appear on the site, and either a British National Grid easting and northing (six figures each) or a latitude and longitude. Give the source and its link. Then run `python3 build_site.py`. The base map in `map-data/basemap.json` is from OpenStreetMap contributors, under the [Open Database Licence](https://www.openstreetmap.org/copyright).
 
+Short notes about a house from other websites are in `map-data/notes.csv`, each with its source.
+
+## Churchyard plots
+
+`graves.py` reads plot numbers from Phil’s memorial notes and builds the Churchyard page. The plan is redrawn from David Wilkinson’s plan on the Preston Capes village website, using the plot positions in `map-data/churchyard.csv`. Permission to use it was requested in December 2026. To take the plan down, set `SHOW_PLAN = False` in `graves.py`, delete `map-data/churchyard.csv`, and rebuild. The list of plots stays, with a link to the village website’s plan.
+
 ## Publishing
 
 `.github/workflows/pages.yml` builds and publishes the site when `master` is pushed. Before the first push, set the repository's Settings > Pages > Source to "GitHub Actions"; the old branch-based setting cannot build this site.

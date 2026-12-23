@@ -84,6 +84,14 @@ a.node:hover{background:#eef6e8}
 .col{gap:0}.col .node{margin:.3rem 0}
 .par,.gp{display:grid;grid-template-columns:minmax(0,1fr);justify-content:stretch;align-items:center}.par{grid-template-rows:1fr 1fr}.gp{grid-template-rows:repeat(4,1fr)}
 
+.plots{max-width:44rem}.plots tbody th{width:5rem;border-bottom:1px solid var(--rule);vertical-align:top;padding-top:.65rem}.plots ul{list-style:none;margin:0;padding:0}.plots li{padding:.2rem 0}.plots tr:target{background:var(--wood)}
+.swipe{display:none}
+.yardwrap{overflow-x:auto;max-width:52rem}.yardplan{display:block;width:100%;min-width:44rem;height:auto;font:11.5px Cabin,sans-serif}
+.yard{fill:#eef6e8;stroke:var(--wood-deep);stroke-width:1.5}.walk{fill:#fbe3bd}.church{fill:#fff;stroke:var(--ink);stroke-width:2}
+.yardplan text{text-anchor:middle;fill:var(--ink);font-weight:600}.yardplan .lab{font-size:15px;fill:var(--soft)}
+.g rect,.g circle{fill:var(--mag)}.g .in{fill:#fff}.g .tap{fill:transparent}.g.empty rect,.g.empty circle{fill:#a9b3a6}.g.empty text{fill:var(--soft);font-weight:400}.g.empty .in{fill:var(--ink)}
+a.g:hover rect:not(.tap),a.g:hover circle,a.g:focus-visible rect:not(.tap){fill:var(--ink)}a.g:focus-visible{outline:none}
+a.g:target rect:not(.tap),a.g:target circle{fill:var(--contour);stroke:var(--ink);stroke-width:2.5}a.g:target .tap{fill:#ffe28a;stroke:var(--ink);stroke-width:1}a.g:target .in{fill:var(--ink)}
 /* maps */
 .map{display:block;width:100%;height:auto;font:17px Cabin,sans-serif}.map.narrow{display:none}
 .map a circle{fill:var(--mag);stroke:#fff;stroke-width:2}.map a:hover circle,.map a:focus-visible circle{fill:var(--ink)}.map a:focus-visible{outline:none}
@@ -104,7 +112,7 @@ details{margin-top:.6rem;font-size:1rem}summary{cursor:pointer;color:var(--mag)}
 .teaser{margin:1.8rem 0 0}.photo{margin:1.2rem 0 0}.photo .view{margin:0}.photo figcaption{margin-top:.6rem;color:var(--soft)}
 
 @media (max-width:44rem){
- .map.wide,.wideonly{display:none}.map.narrow{display:block}.chart svg.wide{display:none}.chart svg.narrow{display:block}.multi{grid-template-columns:1fr}
+ .swipe{display:inline}.map.wide,.wideonly{display:none}.map.narrow{display:block}.chart svg.wide{display:none}.chart svg.narrow{display:block}.multi{grid-template-columns:1fr}
  html{font-size:1.0625rem}
  .ped,.ped.deep{grid-template-columns:1fr;gap:0}
  .self{display:none}.col::before,.col::after,.node::before,.node::after{display:none!important}

@@ -98,7 +98,11 @@ def section(houses, hurl):
             + '<p class="note mapnote"><span class="wideonly">Larger circles had more recorded residents. </span>Choose a circle to see who lived there. The maps show today’s roads, woods and streams. A house name can move from one building to another over the years, so treat the positions as a guide. Base map © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>.</p>'
             + f'<h2>Houses on the maps</h2><ol class="names wide placed">{li}</ol></section>')
     return body, {k for m in ms for k in m['keys']}
+def extra(k):
+    """A short note about a house from another website, with its source."""
+    r = next((r for r in csv.DictReader(open(D/'notes.csv', encoding='utf8')) if (r['house'], r['village']) == k), None)
+    return f'<p class="note">{e(r["note"])} Source: <a href="{e(r["url"])}">{e(r["source"])}</a>.</p>' if r else ''
 def where(k):
     r = places().get(k)
-    if not r: return '<p class="note">Its position is not known. If you know where it stood, please <a href="/about/">get in touch</a>.</p>'
-    return f'<p class="note">{e(r["note"])} {"Grid reference " + r["ref"] + ". " if r["ref"] else ""}<a href="/houses/#map">See the map</a>. Source: <a href="{e(r["url"])}">{e(r["source"])}</a>.</p>'
+    if not r: return '<p class="note">Its position is not known. If you know where it stood, please <a href="/about/">get in touch</a>.</p>' + extra(k)
+    return f'<p class="note">{e(r["note"])} {"Grid reference " + r["ref"] + ". " if r["ref"] else ""}<a href="/houses/#map">See the map</a>. Source: <a href="{e(r["url"])}">{e(r["source"])}</a>.</p>' + extra(k)
