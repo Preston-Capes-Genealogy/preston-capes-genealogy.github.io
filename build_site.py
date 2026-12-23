@@ -2,7 +2,7 @@
 """Build the website into _site/ from family-tree/output/people.json. Standard library only."""
 import collections as C, html, json, re, shutil, unicodedata
 from pathlib import Path
-import graves, maps, stats
+import graves, maps, stats, explore
 
 ROOT = Path(__file__).resolve().parent
 OUT = ROOT / '_site'
@@ -45,10 +45,12 @@ def parents(p):
     return (P.get(f['husband']), P.get(f['wife'])) if f else (None, None)
 def firstyear(p): return (years(p['dates']) or [9999])[0]
 
-NAV = [('/', 'Search'), ('/surnames/', 'Surnames'), ('/houses/', 'Houses and farms'), ('/records/', 'Village records'), ('/download/', 'Download'), ('/about/', 'About')]
+NAV = [('/', 'Search'), ('/surnames/', 'Surnames'), ('/houses/', 'Houses and farms'), ('/history/', 'Village history'), ('/guide/', 'Research guide'), ('/download/', 'Download'), ('/about/', 'About')]
 def page(path, title, body, desc='', cls='', script=False, index=True):
     here = '/' + re.sub(r'index\.html$', '', path)
-    nav = ''.join(f'<a href="{u}"{" aria-current=page" if u == here else ""}>{t}</a>' for u, t in NAV)
+    navlink = lambda u, t: f'<a href="{u}"{" aria-current=page" if u == here else ""}>{t}</a>'
+    nav = ''.join(navlink(u, t) for u, t in NAV[:3])
+    more = ''.join(navlink(u, t) for u, t in NAV[3:])
     f = OUT / path; f.parent.mkdir(parents=True, exist_ok=True)
     f.write_text(f'''<!DOCTYPE html>
 <html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
@@ -57,7 +59,7 @@ def page(path, title, body, desc='', cls='', script=False, index=True):
 <link rel="preload" href="/fonts/cabin-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="icon" href="/icon.svg" type="image/svg+xml"><link rel="stylesheet" href="/site.css">{'<script src="/search.js" defer></script>' if script else ''}</head>
 <body class="{cls}"><a class="skip" href="#main">Skip to content</a>
-<header class="top"><div class="wrap"><a class="brand" href="/">Preston Capes Genealogy</a><nav aria-label="Main">{nav}</nav></div></header>
+<header class="top"><div class="wrap"><a class="brand" href="/">Preston Capes Genealogy</a><nav aria-label="Main">{nav}<details class="menu"><summary><span aria-hidden="true">☰</span> Menu</summary><div class="menu-links">{more}</div></details></nav></div></header>
 <main id="main" class="wrap">{body}</main>
 <footer><div class="wrap"><p>Research by Phil Harris. Published by Jeremy Conlin to preserve Phil’s work. <a href="/about/">About this site</a></p></div></footer>
 </body></html>''', encoding='utf8')
@@ -203,17 +205,21 @@ def main():
     # churchyard, charts and records
     yard, buried = graves.body(P, link)
     page('churchyard/index.html', 'Churchyard', yard, 'Who is named on the memorials in Preston Capes churchyard, by plot number.')
-    body, warn = stats.village(P, DATA['families'], link)
-    body += f'<section><h2>The churchyard</h2><p>{buried} people have a recorded memorial at the church. <a href="/churchyard/">Find them by plot number</a></p></section>'
+    history = explore.build(page, P, houses, hurl, link)
+    body, warn = stats.village(P, DATA['families'], link, history)
+    body += f'<section id="churchyard"><h2>The churchyard</h2><p>{buried} people have a recorded memorial at the church. <a href="/churchyard/">Find them by plot number</a></p></section>'
     for x in warn: print('CHECK THE RECORDS PAGE:', x)
-    page('records/index.html', 'Village records', body, 'Population, weddings, lifetimes, record holders and stories from four centuries of Preston Capes.')
+    page('history/index.html', 'Village history', body, 'History, population, weddings, lifetimes and stories from Preston Capes.')
+    page('records/index.html', 'Village records', '<h1>Village records</h1><p>The records are now on the <a href="/history/">Village history page</a>.</p>', index=False)
+    old_records = OUT/'records/index.html'
+    old_records.write_text(old_records.read_text(encoding='utf8').replace('<head>', '<head><meta http-equiv="refresh" content="0; url=/history/">'), encoding='utf8')
 
     # home, download, about
     big = C.Counter({k: len(v) for k, v in by.items()}).most_common(24)
     hs = sorted(houses, key=lambda k: -len({r[0]['id'] for r in houses[k]}))[:12]
     page('index.html', 'Preston Capes Genealogy', f'''<h1>Find the people of Preston Capes</h1>
 <p class="lead">{len(entries):,} people who were born, married, lived or died in one Northamptonshire village, from the Middle Ages to this century, and the families they belonged to.</p>{SEARCH}
-<div id="browse"><p class="teaser">In 1856, more than 40 villagers sailed together for New Zealand. <a href="/records/">See the village records</a></p><figure class="photo"><img class="view" src="/assets/cropped-header.jpg" width="940" height="198" alt="Fields and hedgerows under a cloudy sky"><figcaption>The view from behind Preston Capes church towards Fawsley. Photo by David Wilkinson, from the <a href="https://www.prestoncapes.org.uk/">Preston Capes village website</a>.</figcaption></figure>
+<div id="browse"><p class="teaser">In 1856, more than 40 villagers sailed together for New Zealand. <a href="/history/#voyage">Read their story</a></p><figure class="photo"><img class="view" src="/assets/cropped-header.jpg" width="940" height="198" alt="Fields and hedgerows under a cloudy sky"><figcaption>The view from behind Preston Capes church towards Fawsley. Photo by David Wilkinson, from the <a href="https://www.prestoncapes.org.uk/">Preston Capes village website</a>.</figcaption></figure>
 <section><h2>Largest families</h2><ul class="names">{''.join(f'<li><a href="/surnames/{k}.html">{e(label[k])}</a> <span>{len(by[k])}</span></li>' for k, _ in big)}</ul><p><a href="/surnames/">All {len(by):,} surnames</a></p></section>
 <section><h2>Houses with the most residents</h2><ul class="names wide">{''.join(f'<li><a href="{hurl(k)}">{e(k[0])}</a> <span>{len({r[0]["id"] for r in houses[k]})}</span></li>' for k in hs)}</ul><p><a href="/houses/">All {len(houses)} houses and farms</a></p></section></div>''',
          'Search the people of Preston Capes, Northamptonshire: family trees, biographies, houses and sources, from the research of Phil Harris.', 'home', script=True)

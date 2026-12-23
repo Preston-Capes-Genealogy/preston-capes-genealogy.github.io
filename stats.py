@@ -66,18 +66,27 @@ def key(*items): return '<p class="key">' + ''.join(f'<span><i style="background
 def population(E):
     n = residents(E); ys = range(1615, 2011)
     marks = [(1871, 320, '320 in a gazetteer, 1870–72', '320, gazetteer'), (2011, 216, '216 in the 2011 census', '216, census')]
+    events = [(1665, 'Plague deaths, 1665', 'plague'), (1826, 'Swan Inn leased, c. 1826', 'swan'), (1853, 'Church restored, 1853', 'church'), (1856, 'Emma Colvin sails to New Zealand, 1856', 'voyage'), (1871, 'Gazetteer, 1870–72', 'gazetteer')]
     def draw(w, cls):
-        g = Plot(w, 340, 1615, 2011, 450, 100, right=16); narrow = w < 500
+        g = Plot(w, 440, 1615, 2011, 450, 100, right=16, top=126); narrow = w < 500
         g.o.append(f'<path fill="{MAG}" fill-opacity=".1" d="M{g.x(1615):.1f} {g.y(0):.1f}' + ''.join(f'L{g.x(y):.1f} {g.y(n[y]):.1f}' for y in ys) + f'V{g.y(0):.1f}z"/>'); g.line([(y, n[y]) for y in ys], MAG)
         for y in (1650, 1750, 1850, 1950) if narrow else range(1650, 2001, 50): g.text(g.x(y), g.h - 8, y, 'middle', SOFT)
-        g.o.append(f'<line x1="{g.x(1856):.1f}" x2="{g.x(1856):.1f}" y1="{g.y(n[1856]):.1f}" y2="{g.y(425):.1f}" stroke="{SOFT}"/>'); g.text(g.x(1856) - 6, g.y(425) + 2, 'Emma Colvin sails, 1856' if not narrow else 'Emma Colvin, 1856', 'end')
+        event_labels = []
+        for i, (year, label, anchor) in enumerate(events):
+            x = g.x(year)
+            label_y = 18 + i * 21
+            label_x = 48 if narrow else (max(48, x - 8) if i < 2 else min(w - (310 if i == 3 else 180), x + 8))
+            g.o.append(f'<path d="M{x:.1f} {g.y(n[year]):.1f}V{label_y+5:.1f}H{label_x-4:.1f}" fill="none" stroke="{SOFT}" stroke-dasharray="4 4"/>')
+            event_labels.append(f'<a href="/history/#{anchor}" tabindex="-1" aria-hidden="true"><text x="{label_x:.1f}" y="{label_y:.1f}" class="event-label">{e(label)}</text></a>')
+        g.o.extend(event_labels)
         for y, v, long, short in marks:
             g.dot(y, v, ORA); g.text(g.x(y) + (10 if y < 1900 else 4), g.y(v) - (12 if y > 1900 else -1 if narrow else 4), short if narrow else long, 'start' if y < 1900 else 'end')
         step = 5
         for y in range(1615, 2011, step): g.hit(g.x(y - step/2), g.x(y + step/2) - g.x(y - step/2), f'{y}: {n[y]} people on record')
-        return g.svg(f'Line chart of people on record in the parish each year, from {n[1615]} in 1615 to {max(n[y] for y in ys)} at the peak and {n[2010]} in 2010', cls)
+        return g.svg(f'Line chart of people on record in the parish each year, from {n[1615]} in 1615 to {max(n[y] for y in ys)} at the peak and {n[2010]} in 2010. Historical events: ' + '; '.join(label for _, label, _ in events) + '.', cls)
     top = max(ys, key=lambda y: n[y])
-    return figure('People on record in the parish, year by year', both(draw), f'Everyone Phil’s residence notes place in Preston Capes or Little Preston that year. The peak is {n[top]} in {top}. It counts only people who left a record, so the true population was often higher, above all before about 1800. Some sharp peaks, including 1841, fall in census years, when more people were written down. The two orange points are independent figures, from John Marius Wilson’s <cite>Imperial Gazetteer</cite> and the 2011 census.',
+    accessible = '<ul class="event-access">' + ''.join(f'<li><a href="/history/#{anchor}">{e(label)}</a></li>' for _, label, anchor in events) + '</ul>'
+    return figure('People on record in the parish, year by year', both(draw) + accessible, f'Everyone Phil’s residence notes place in Preston Capes or Little Preston that year. The peak is {n[top]} in {top}. It counts only people who left a record, so the true population was often higher, above all before about 1800. Some sharp peaks, including 1841, fall in census years, when more people were written down. The two orange points are independent figures, from John Marius Wilson’s <cite>Imperial Gazetteer</cite> and the 2011 census. The gazetteer was published in 1870–72; the year of its population count is not stated. Choose an event label to read its history. Dates for the Swan and gazetteer are approximate; the events do not necessarily explain changes in the line. Medieval events precede the chart’s range.',
                   ('Year', 'People on record'), [(y, n[y]) for y in range(1620, 2011, 10)], key((MAG, 'Phil’s records'), (ORA, 'Independent figures')))
 
 def vital(E):
@@ -149,12 +158,9 @@ def records(P, F, link):
     old = P['E0052']; check('26 Jan 1840' in old['biography'], 'Elizabeth Edinborough remarriage')
     item = lambda h, t: f'<li><h3>{h}</h3><p>{t}</p></li>'
     html_ = '<section><h2>Stories from the records</h2><ul class="records">' + ''.join((
-        item('The plague year', f'Eight people are recorded as dying of plague in the autumn of 1665. Four were one family: {L("G0301")} and her sons {L("K0062")}, {L("K0078")} and {L("K0065")}, buried within three weeks.'),
-        item('Forty villagers sail for New Zealand', f'On 9 March 1856 more than 40 people from Preston Capes boarded the Emma Colvin in London. They reached Nelson on 23 June. {L("B0108")} went with her family and built a new home in the Motueka Valley.'),
         item('Robbed on the Maidford road', f'In April 1850 {L("F0102")}, aged 70, was attacked by a gang and lost 42 sovereigns and his watch. He lived to 96, and his only recorded home is Tunningham Farm.'),
         item('Ordered out after two weeks, married for 63 years', f'{L("H0280")} and {L("H0212")} married on 19 December 1798. A removal order dated 2 January 1799 sent them to Byfield, where Rachel died in 1862.'),
-        item('A bride at 70', f'{L("E0052")} was widowed in 1839 and married {L("W0614")} the following January.'),
-        item('The castle builder', f'The earliest residents Phil records are {L("D0078")}, a French knight, and his wife {L("D0080")}. By 1090 he had built a castle on the hill north of Manor Farm.'))) + '</ul></section>'
+        item('A bride at 70', f'{L("E0052")} was widowed in 1839 and married {L("W0614")} the following January.'))) + '</ul></section>'
     html_ += '<section><h2>Village records</h2><ul class="records">' + ''.join((
         item('Longest life', f'{L("W0393")} died in 2002, aged 100. {L("G0342")}, who kept the Swan Inn after her husband’s death, lived to 98.'),
         item('Most children', f'{L("S0131")} had 18, with two wives. For a single couple the record is 16: {L("C0119")} and {L(big["wife"])}, in New Zealand.'),
@@ -169,9 +175,10 @@ tip.textContent=h.dataset.tip;tip.hidden=false;const x=Math.min(Math.max(e.clien
 f.addEventListener('pointermove',show);f.addEventListener('pointerdown',show);f.addEventListener('pointerleave',()=>tip.hidden=true)});
 addEventListener('scroll',()=>tip.hidden=true,{passive:true});
 </script>'''
-def village(P, F, link):
+def village(P, F, link, history):
     E = [p for p in P.values() if p['hasEntry']]; rec, warn = records(P, F, link)
     a, b = rec.split('<section><h2>Village records</h2>')
-    return ('<h1>Village records</h1><p class="sub">Four centuries of Preston Capes in charts, record holders and a few stories</p>'
-            + '<section>' + population(E) + '</section>' + a + '<section><h2>Births, marriages and deaths</h2>' + vital(E) + weddings(F) + lifetimes(E) + '</section>'
-            + '<section><h2>Record holders</h2>' + b + names(E) + SCRIPT), warn
+    return ('<h1>Village history</h1><p class="sub">People, places and the records of Preston Capes and Little Preston.</p>'
+            + '<nav class="contents" aria-label="On this page"><a href="#population">Population</a><a href="#history-stories">History and stories</a><a href="#vital-records">Births, marriages and deaths</a><a href="#record-holders">Record holders and names</a><a href="#churchyard">Churchyard</a></nav>'
+            + '<section id="population">' + population(E) + '</section>' + history + a + '<section id="vital-records"><h2>Births, marriages and deaths</h2>' + vital(E) + weddings(F) + lifetimes(E) + '</section>'
+            + '<section id="record-holders"><h2>Record holders</h2>' + b + names(E) + SCRIPT), warn
