@@ -43,6 +43,7 @@ button:hover,.button:hover{background:#850a42;border-color:#850a42}
 #results li a{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) minmax(0,1.1fr);gap:0 1.2rem;padding:.6rem .3rem;text-decoration:none;color:var(--ink)}
 #results li a:hover{background:#eef6e8}#results li b{color:var(--mag);font-weight:600}
 #results li span{color:var(--soft)}
+.view{display:block;width:100%;height:auto;margin:2.6rem 0 0;border-radius:4px}
 
 /* lists of names */
 .names{list-style:none;padding:0;margin:0 0 1rem;columns:12rem;column-gap:2rem}.names.wide{columns:17rem}
@@ -84,7 +85,6 @@ a.node:hover{background:#eef6e8}
 .par,.gp{display:grid;grid-template-columns:minmax(0,1fr);justify-content:stretch;align-items:center}.par{grid-template-rows:1fr 1fr}.gp{grid-template-rows:repeat(4,1fr)}
 
 /* maps */
-.banner{margin:1.2rem 0 0}.banner>a{display:block}.banner figcaption{margin-top:.6rem;color:var(--soft)}
 .map{display:block;width:100%;height:auto;font:17px Cabin,sans-serif}.map.narrow{display:none}
 .map a circle{fill:var(--mag);stroke:#fff;stroke-width:2}.map a:hover circle,.map a:focus-visible circle{fill:var(--ink)}.map a:focus-visible{outline:none}
 .map text{fill:var(--ink);paint-order:stroke;stroke:#f7faf4;stroke-width:4px;stroke-linejoin:round}.map a:hover .nm{text-decoration:underline}
@@ -101,7 +101,7 @@ a.node:hover{background:#eef6e8}
 details{margin-top:.6rem;font-size:1rem}summary{cursor:pointer;color:var(--mag)}details table{width:auto;margin-top:.6rem}details th,details td{padding-right:2rem}
 #tip{position:fixed;z-index:3;background:var(--ink);color:#fff;font-size:1rem;padding:.35rem .7rem;border-radius:4px;pointer-events:none;max-width:18rem}
 .records{list-style:none;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(24rem,100%),1fr));gap:1.4rem 3rem;margin:0}.records h3{margin:0 0 .2rem;font-size:1.15rem}.records p{margin:0}
-.teaser{margin:1.8rem 0 0}
+.teaser{margin:1.8rem 0 0}.teaser+.view{margin-top:1.2rem}
 
 @media (max-width:44rem){
  .map.wide,.wideonly{display:none}.map.narrow{display:block}.chart svg.wide{display:none}.chart svg.narrow{display:block}.multi{grid-template-columns:1fr}

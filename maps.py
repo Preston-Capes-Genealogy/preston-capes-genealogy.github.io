@@ -89,13 +89,6 @@ def draw(ms, box, w, cls, label, scale, places_=(), only=None, inset=None, side=
 PARISH, VILLAGE = (52.1725, 52.1965, -1.1925, -1.1235), (52.1857, 52.1899, -1.16515, -1.1560)
 inside = lambda m: VILLAGE[0] < m['lat'] < VILLAGE[1] and VILLAGE[2] < m['lon'] < VILLAGE[3]
 SIDE = dict.fromkeys(['Forge Cottage', 'The Wilderness', 'Falcon Cottage', 'Danecot', 'Village Farm', 'Tunningham Farm'], 'l')
-def banner():
-    """The strip of map on the home page."""
-    v = [('Preston Capes', 52.1876, -1.1541, 'start'), ('Little Preston', 52.1829, -1.1432, 'middle')]
-    lab = 'Map of the countryside around Preston Capes and Little Preston'
-    return ('<figure class="banner"><a href="/houses/" aria-label="See the maps of houses and farms">' + draw([], (52.1797, 52.1907, -1.1925, -1.1235), 1000, 'wide', lab, 1000, places_=v)
-            + draw([], (52.1797, 52.1907, -1.1715, -1.1335), 360, 'narrow', lab, 1000, places_=v)
-            + '</a><figcaption><a href="/houses/">See who lived in each house</a>. Map © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>.</figcaption></figure>')
 def section(houses, hurl):
     ms = groups(houses, hurl); mk = lambda box, lab, sc, **q: draw(ms, box, 1000, 'wide', lab, sc, side=SIDE, **q) + draw(ms, box, 360, 'narrow', lab, sc, side=SIDE, **q)
     villages = [('Preston Capes', 52.1905, -1.1606, 'middle'), ('Little Preston', 52.1829, -1.1432, 'middle')]
