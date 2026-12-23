@@ -2,7 +2,7 @@
 """Build the website into _site/ from family-tree/output/people.json. Standard library only."""
 import collections as C, html, json, re, shutil, unicodedata
 from pathlib import Path
-import stats
+import maps, stats
 
 ROOT = Path(__file__).resolve().parent
 OUT = ROOT / '_site'
@@ -189,12 +189,15 @@ def main():
             bar = f'<span class="bar" style="left:{(x-lo)/w*100:.1f}%;width:{max((y-x)/w*100, 1):.1f}%"></span>' if x < 9999 else ''
             rows += f'<tr><td>{link(p).split(" <span")[0]}' + (f' <span class="aka">{e(part)}</span>' if part else '') + f'</td><td class="yrs">{e(stay(a, b))}</td><td class="track" aria-hidden="true">{bar}</td></tr>'
         n = len({r[0]['id'] for r in rs})
-        page(hurl(k)[1:], f'{k[0]}, {k[1]}', f'<h1>{e(k[0])}</h1><p class="sub">{e(k[1])}. {n} recorded {"resident" if n == 1 else "residents"}' + (f', from {lo}' if any('Present' in r[2] for r in rs) else f', {lo} to {hi}' if lo and hi > lo else '') + f'</p><table class="timeline"><thead><tr><th>Resident</th><th>Years</th><th class="track"><span>{lo or ""}</span><span>{now or ""}</span></th></tr></thead><tbody>{rows}</tbody></table>', f'Who lived at {k[0]}, {k[1]}, Northamptonshire.')
-    body = ''
-    for v in ('Preston Capes', 'Little Preston'):
-        ks = sorted((k for k in houses if k[1] == v), key=lambda k: re.sub(r'^The ', '', k[0]).lower())
-        body += f'<section><h2>{v}</h2><ul class="names wide">' + ''.join(f'<li><a href="{hurl(k)}">{e(k[0])}</a> <span>{len({r[0]["id"] for r in houses[k]})}</span></li>' for k in ks) + '</ul></section>'
-    page('houses/index.html', 'Houses and farms', f'<h1>Houses and farms</h1><p class="sub">Who lived where, with the number of recorded residents. House names are as Phil recorded them.</p>{body}', 'Residents of the houses and farms of Preston Capes and Little Preston.')
+        page(hurl(k)[1:], f'{k[0]}, {k[1]}', f'<h1>{e(k[0])}</h1><p class="sub">{e(k[1])}. {n} recorded {"resident" if n == 1 else "residents"}' + (f', from {lo}' if any('Present' in r[2] for r in rs) else f', {lo} to {hi}' if lo and hi > lo else '') + f'</p>{maps.where(k)}<table class="timeline"><thead><tr><th>Resident</th><th>Years</th><th class="track"><span>{lo or ""}</span><span>{now or ""}</span></th></tr></thead><tbody>{rows}</tbody></table>', f'Who lived at {k[0]}, {k[1]}, Northamptonshire.')
+    mapped, placed = maps.section(houses, hurl)
+    street = re.compile(r'^\d+\w? ')
+    def listing(ks): return '<ul class="names wide">' + ''.join(f'<li><a href="{hurl(k)}">{e(k[0])}</a> <span>{len({r[0]["id"] for r in houses[k]})}</span></li>' for k in sorted(ks, key=lambda k: (re.sub(r'^\d+\w? ', '', k[0]) if street.match(k[0]) else '', re.sub(r'^The ', '', k[0]).lower()))) + '</ul>'
+    rest = [k for k in houses if k not in placed]; body = mapped
+    body += '<section><h2>Numbered houses</h2><p>The street is known, but not which building.</p>' + listing([k for k in rest if street.match(k[0])]) + '</section>'
+    body += '<section><h2>Location not known</h2><p>If you know where any of these stood, please <a href="/about/">get in touch</a>.</p>'
+    for v in ('Preston Capes', 'Little Preston'): body += f'<h3>{v}</h3>' + listing([k for k in rest if k[1] == v and not street.match(k[0])])
+    page('houses/index.html', 'Houses and farms', f'<h1>Houses and farms</h1><p class="sub">Who lived where, with the number of recorded residents. House names are as Phil recorded them.</p>{body}</section>', 'Maps of Preston Capes and Little Preston, with the recorded residents of each house and farm.')
 
     # charts and records
     body, warn = stats.village(P, DATA['families'], link)

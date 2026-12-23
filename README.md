@@ -27,6 +27,10 @@ Add a row to `family-tree/corrections.csv`, then run both scripts. Never edit th
 
 Use the `reason` column to say why, and where the evidence is.
 
+## Placing a house on the map
+
+Add a row to `map-data/places.csv` with the house name and village exactly as they appear on the site, and either a British National Grid easting and northing (six figures each) or a latitude and longitude. Give the source and its link. Then run `python3 build_site.py`. The base map in `map-data/basemap.json` is from OpenStreetMap contributors, under the [Open Database Licence](https://www.openstreetmap.org/copyright).
+
 ## Publishing
 
 `.github/workflows/pages.yml` builds and publishes the site when `master` is pushed. Before the first push, set the repository's Settings > Pages > Source to "GitHub Actions"; the old branch-based setting cannot build this site.

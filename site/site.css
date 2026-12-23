@@ -84,6 +84,13 @@ a.node:hover{background:#eef6e8}
 .col{gap:0}.col .node{margin:.3rem 0}
 .par,.gp{display:grid;grid-template-columns:minmax(0,1fr);justify-content:stretch;align-items:center}.par{grid-template-rows:1fr 1fr}.gp{grid-template-rows:repeat(4,1fr)}
 
+/* maps */
+.map{display:block;width:100%;height:auto;font:17px Cabin,sans-serif}.map.narrow{display:none}
+.map a circle{fill:var(--mag);stroke:#fff;stroke-width:2}.map a:hover circle,.map a:focus-visible circle{fill:var(--ink)}.map a:focus-visible{outline:none}
+.map text{fill:var(--ink);paint-order:stroke;stroke:#f7faf4;stroke-width:4px;stroke-linejoin:round}.map a:hover .nm{text-decoration:underline}
+.map .nm{font-weight:600}.map .no{fill:#fff;stroke:none;font-size:12px;font-weight:700}.map .pl{font-size:19px;fill:var(--soft)}.map .sc{font-size:14px}.map.narrow .pl{font-size:13px}
+.map .st{font-size:14px;fill:var(--soft);stroke-width:3px}
+.mapnote{margin-top:.8rem}.placed{list-style:decimal;padding-left:1.8rem}.placed li::marker{font-weight:600;color:var(--soft)}
 /* charts and records */
 .chart{margin:0 0 3rem}.chart h3{font-size:1.2rem;margin:1.6rem 0 .5rem}
 .chart svg{display:block;width:100%;height:auto;font:16px Cabin,sans-serif;font-variant-numeric:tabular-nums}
@@ -97,7 +104,7 @@ details{margin-top:.6rem;font-size:1rem}summary{cursor:pointer;color:var(--mag)}
 .teaser{margin:1.8rem 0 0}.teaser+.view{margin-top:1.2rem}
 
 @media (max-width:44rem){
- .chart svg.wide{display:none}.chart svg.narrow{display:block}.multi{grid-template-columns:1fr}
+ .map.wide,.wideonly{display:none}.map.narrow{display:block}.chart svg.wide{display:none}.chart svg.narrow{display:block}.multi{grid-template-columns:1fr}
  html{font-size:1.0625rem}
  .ped,.ped.deep{grid-template-columns:1fr;gap:0}
  .self{display:none}.col::before,.col::after,.node::before,.node::after{display:none!important}
