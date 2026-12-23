@@ -24,7 +24,7 @@ def spot(c):
 def note(p):
     o = ''
     for c in plots(p):
-        where = f'plot {c} in Preston Capes churchyard' if c.isdigit() else f'the place Phil marked {c} at Preston Capes church'
+        where = f'plot {c} in Preston Capes churchyard' if c.isdigit() else f'the place marked {c} at Preston Capes church'
         if SHOW_PLAN and spot(c): see = f'<a href="/churchyard/#grave-{spot(c)}">See it on the plan</a>'
         elif not SHOW_PLAN and c.isdigit() and int(c) <= LAST: see = f'<a href="{PLAN}">See the plan</a> on the village website'
         else: see = f'<a href="/churchyard/#plot-{c}">See the churchyard list</a>'
@@ -65,9 +65,9 @@ def body(P, link):
     nums = sorted((c for c in g if c.isdigit()), key=int); on = [c for c in nums if int(c) <= LAST]; off = nums[len(on):]; let = sorted((c for c in g if not c.isdigit()), key=lambda c: (len(c), c))
     n = len({p['id'] for ps in g.values() for p in ps})
     src = f'<a href="{PLAN}">churchyard plan</a> on the Preston Capes village website'
-    check = 'The numbers come from Phil’s notes and appear to match the plan, but they have not been checked against the headstones.'
-    top = (f'<section><h2>Plan</h2><p>Choose a coloured plot to see who is named there. Grey plots have nobody recorded in Phil’s notes. <span class="swipe">Swipe sideways to see the rest of the plan.</span></p>{draw(g)}<p class="note">Redrawn from the {src}. {check}</p></section>' if SHOW_PLAN else '')
+    check = 'The numbers come from the original records and appear to match the plan, but they have not been checked against the headstones.'
+    top = (f'<section><h2>Plan</h2><p>Choose a coloured plot to see who is named there. Grey plots have nobody in the original records. <span class="swipe">Swipe sideways to see the rest of the plan.</span></p>{draw(g)}<p class="note">Redrawn from the {src}. {check}</p></section>' if SHOW_PLAN else '')
     return (f'<h1>Churchyard</h1><p class="sub">{n} people with a recorded memorial at the church of St Peter and St Paul</p>{top}'
         f'<section><h2>Numbered plots</h2><p>{"" if SHOW_PLAN else f"Find a plot number here, then look for it on the {src}. {check} "}Many people buried here have no recorded plot.</p>{table(on)}</section>'
-        + (f'<section><h2>Memorials marked with letters</h2><p>Phil used letters for some memorials, most of them inside the church. The plan uses C1, C2, C3 and so on, and his letters seem to follow the same order, so their places here are likely but not certain.</p>{table(let)}</section>' if let else '')
+        + (f'<section><h2>Memorials marked with letters</h2><p>Some memorials have letters instead of numbers, most of them inside the church. The plan uses C1, C2, C3 and so on, and these letters seem to follow the same order, so their places here are likely but not certain.</p>{table(let)}</section>' if let else '')
         + (f'<section><h2>Plots not on the plan</h2><p>The plan stops at {LAST}. Most of these are later burials.</p>{table(off)}</section>' if off else '')), n

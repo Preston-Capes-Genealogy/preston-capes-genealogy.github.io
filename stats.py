@@ -86,8 +86,8 @@ def population(E):
         return g.svg(f'Line chart of people on record in the parish each year, from {n[1615]} in 1615 to {max(n[y] for y in ys)} at the peak and {n[2010]} in 2010. Historical events: ' + '; '.join(label for _, label, _ in events) + '.', cls)
     top = max(ys, key=lambda y: n[y])
     accessible = '<ul class="event-access">' + ''.join(f'<li><a href="/history/#{anchor}">{e(label)}</a></li>' for _, label, anchor in events) + '</ul>'
-    return figure('People on record in the parish, year by year', both(draw) + accessible, f'Everyone Phil’s residence notes place in Preston Capes or Little Preston that year. The peak is {n[top]} in {top}. It counts only people who left a record, so the true population was often higher, above all before about 1800. Some sharp peaks, including 1841, fall in census years, when more people were written down. The two orange points are independent figures, from John Marius Wilson’s <cite>Imperial Gazetteer</cite> and the 2011 census. The gazetteer was published in 1870–72; the year of its population count is not stated. Choose an event label to read its history. Dates for the Swan and gazetteer are approximate; the events do not necessarily explain changes in the line. Medieval events precede the chart’s range.',
-                  ('Year', 'People on record'), [(y, n[y]) for y in range(1620, 2011, 10)], key((MAG, 'Phil’s records'), (ORA, 'Independent figures')))
+    return figure('People on record in the parish, year by year', both(draw) + accessible, f'Everyone the residence records place in Preston Capes or Little Preston that year. The peak is {n[top]} in {top}. It counts only people who left a record, so the true population was often higher, above all before about 1800. Some sharp peaks, including 1841, fall in census years, when more people were written down. The two orange points are independent figures, from John Marius Wilson’s <cite>Imperial Gazetteer</cite> and the 2011 census. The gazetteer was published in 1870–72; the year of its population count is not stated. Choose an event label to read its history. Dates for the Swan and gazetteer are approximate; the events do not necessarily explain changes in the line. Medieval events precede the chart’s range.',
+                  ('Year', 'People on record'), [(y, n[y]) for y in range(1620, 2011, 10)], key((MAG, 'People on record'), (ORA, 'Independent figures')))
 
 def vital(E):
     ba, bu = decades(E, 'BAPM'), decades(E, 'BURI'); ds = list(range(1620, 1990, 10))
@@ -97,7 +97,7 @@ def vital(E):
         g.line([(d, bu[d]) for d in ds], ORA); g.line([(d, ba[d]) for d in ds], MAG)
         for d in ds: g.hit(g.x(d - 5), g.x(d + 5) - g.x(d - 5), f'{d}s: {ba[d]} baptisms, {bu[d]} burials')
         return g.svg('Line chart of baptisms and burials at Preston Capes in each decade', cls)
-    return figure('Baptisms and burials in each decade', both(draw), 'Those with a date and place in Phil’s biographies; the earliest are from 1614. Baptisms drop by about half after the 1850s, when the village was also shrinking.', ('Decade', 'Baptisms', 'Burials'), [(f'{d}s', ba[d], bu[d]) for d in ds], key((MAG, 'Baptisms'), (ORA, 'Burials')))
+    return figure('Baptisms and burials in each decade', both(draw), 'Those with a date and place in the biographies; the earliest are from 1614. Baptisms drop by about half after the 1850s, when the village was also shrinking.', ('Decade', 'Baptisms', 'Burials'), [(f'{d}s', ba[d], bu[d]) for d in ds], key((MAG, 'Baptisms'), (ORA, 'Burials')))
 
 def weddings(F):
     n = months(F); tot = sum(n.values())

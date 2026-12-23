@@ -5,7 +5,7 @@ The site and combined family tree built from Phil Harris's research on the peopl
 ## How it fits together
 
 1. `family-tree/export.py` reads the Word files, links people into families, applies `family-tree/corrections.csv`, and writes `family-tree/output/`: the GEDCOM 7 file, `people.json` (used by the website) and `review.csv` (doubtful points worth checking). It needs a Mac, because it uses `textutil`, and the Surnames repository cloned beside this one.
-2. `build_site.py` turns `people.json` into the website in `_site/`. It runs anywhere with Python 3 and stops if any internal link is broken. The charts and stories on the Village records page come from `stats.py`. If a correction changes a record holder, the build prints `CHECK THE RECORDS PAGE`, and the wording there needs updating.
+2. `build_site.py` turns `people.json` into the website in `_site/`. It runs anywhere with Python 3 and stops if any internal link is broken. The Village history page combines charts and records from `stats.py` with stories from `explore.py`, which also builds the Research guide. If a correction changes a record holder, the build prints `CHECK THE RECORDS PAGE`, and the wording there needs updating.
 
 ```bash
 python3 family-tree/export.py
@@ -26,6 +26,10 @@ Add a row to `family-tree/corrections.csv`, then run both scripts. Never edit th
 | `married` | person | spouse | | Add a couple. |
 
 Use the `reason` column to say why, and where the evidence is.
+
+## Links to the original records
+
+Each person's page links to the page of their entry in `assets/ABC-PDFs/`. The page numbers are in `family-tree/output/pdf-pages.json`. If the PDFs or the Word files change, run `python3 family-tree/pdf_pages.py` after `export.py`; it needs `pdftotext` (`brew install poppler`). The PDFs are a later edition than the Word files, so a few entries cannot be matched, and those people's pages link to the whole PDF.
 
 ## Placing a house on the map
 

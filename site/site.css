@@ -68,7 +68,9 @@ td{border-bottom:1px solid var(--rule);padding:.45rem 1rem .45rem 0;vertical-ali
 .timeline .yrs{white-space:nowrap}
 .bar{position:absolute;top:50%;height:.6rem;margin-top:-.3rem;background:var(--contour);border-radius:2px;min-width:4px}
 
+.letters{gap:.5rem;margin-bottom:1rem}.letters a{min-width:3rem;padding:.6rem .5rem;font-size:1.2rem;border-color:var(--wood-deep)}
 /* person */
+.original{margin:1.2rem 0}
 .facts{display:flex;flex-wrap:wrap;gap:.8rem 2.6rem;margin:1.4rem 0;padding:0}
 .facts dt{font-weight:600}.facts dd{margin:0;max-width:22rem}
 .bio p,.phil{font-family:"Source Serif",Georgia,serif;font-size:1.16rem;line-height:1.6;overflow-wrap:anywhere}
@@ -127,7 +129,7 @@ details{margin-top:.6rem;font-size:1rem}summary{cursor:pointer;color:var(--mag)}
  .swipe{display:inline}.map.wide,.wideonly{display:none}.map.narrow{display:block}.chart svg.wide{display:none}.chart svg.narrow{display:block}.multi{grid-template-columns:1fr}
  html{font-size:1.0625rem}
  .top .wrap{gap:.5rem}.top nav{gap:0 .8rem}
- .menu-links{left:0;right:auto}
+ .top nav{position:relative}.menu{position:static}.menu-links{top:calc(100% + .2rem)}
  .ped,.ped.deep{grid-template-columns:1fr;gap:0}
  .self{display:none}.col::before,.col::after,.node::before,.node::after{display:none!important}
  .par,.gp{grid-template-rows:auto;grid-template-columns:1fr 1fr;gap:.5rem;align-items:stretch}.gp{margin-top:.5rem}

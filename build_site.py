@@ -9,6 +9,7 @@ OUT = ROOT / '_site'
 DATA = json.loads((ROOT/'family-tree/output/people.json').read_text(encoding='utf8'))
 P = {p['id']: p for p in DATA['people']}
 F = {f['id']: f for f in DATA['families']}
+PDF_PAGE = json.loads((ROOT/'family-tree/output/pdf-pages.json').read_text(encoding='utf8'))
 e = lambda s: html.escape(str(s or ''), quote=True)
 years = lambda s: [int(y) for y in re.findall(r'\d{4}', s or '')]
 
@@ -45,12 +46,12 @@ def parents(p):
     return (P.get(f['husband']), P.get(f['wife'])) if f else (None, None)
 def firstyear(p): return (years(p['dates']) or [9999])[0]
 
-NAV = [('/', 'Search'), ('/surnames/', 'Surnames'), ('/houses/', 'Houses and farms'), ('/history/', 'Village history'), ('/guide/', 'Research guide'), ('/download/', 'Download'), ('/about/', 'About')]
+NAV = [('/', 'Search'), ('/surnames/', 'Surnames'), ('/houses/', 'Houses and farms'), ('/originals/', 'Original records'), ('/history/', 'Village history'), ('/guide/', 'Research guide'), ('/download/', 'Download'), ('/about/', 'About')]
 def page(path, title, body, desc='', cls='', script=False, index=True):
     here = '/' + re.sub(r'index\.html$', '', path)
     navlink = lambda u, t: f'<a href="{u}"{" aria-current=page" if u == here else ""}>{t}</a>'
-    nav = ''.join(navlink(u, t) for u, t in NAV[:3])
-    more = ''.join(navlink(u, t) for u, t in NAV[3:])
+    nav = ''.join(navlink(u, t) for u, t in NAV[:4])
+    more = ''.join(navlink(u, t) for u, t in NAV[4:])
     f = OUT / path; f.parent.mkdir(parents=True, exist_ok=True)
     f.write_text(f'''<!DOCTYPE html>
 <html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
@@ -119,10 +120,14 @@ def person(p):
     o.append(f'<p class="sub">{e("; ".join(sub))}</p>' if sub else '')
     facts = [(l, ', '.join(x for x in (when(p['events'][k]), p['events'][k].get('place')) if x)) for k, l in FACTS if k in p['events']]
     if facts: o.append('<dl class="facts">' + ''.join(f'<div><dt>{l}</dt><dd>{e(v)}</dd></div>' for l, v in facts) + '</dl>')
+    if p['hasEntry']:
+        n = PDF_PAGE.get(p['id']); pdf = f'/assets/ABC-PDFs/{p["id"][0]}.pdf'
+        o.append(f'<p class="original"><a href="{pdf}#page={n}">Read the original entry</a> <span class="life">PDF, page {n}</span></p>' if n else
+                 f'<p class="original"><a href="{pdf}">Read the original records for {p["id"][0]}</a> <span class="life">PDF; search it for this name</span></p>')
     o.append(graves.note(p))
     if p['biography']: o.append(f'<section class="bio"><p>{e(p["biography"])}</p></section>')
     elif not p['hasEntry']:
-        o.append(f'<p class="note">Phil’s research has no separate entry for this person. They are {e({"listed as a child": "listed among the children", "named as spouse": "named as a spouse", }.get(p["basis"], "named as a parent"))} in a relative’s entry.</p>')
+        o.append(f'<p class="note">This person has no separate entry in the original records. They are {e({"listed as a child": "listed among the children", "named as spouse": "named as a spouse", }.get(p["basis"], "named as a parent"))} in a relative’s entry.</p>')
     fam = [pedigree(p)]
     cf = F.get(p['childOf'] or '')
     if cf:
@@ -200,7 +205,7 @@ def main():
     body += '<section><h2>Numbered houses</h2><p>The street is known, but not which building.</p>' + listing([k for k in rest if street.match(k[0])]) + '</section>'
     body += '<section><h2>Location not known</h2><p>If you know where any of these stood, please <a href="/about/">get in touch</a>.</p>'
     for v in ('Preston Capes', 'Little Preston'): body += f'<h3>{v}</h3>' + listing([k for k in rest if k[1] == v and not street.match(k[0])])
-    page('houses/index.html', 'Houses and farms', f'<h1>Houses and farms</h1><p class="sub">Who lived where, with the number of recorded residents. House names are as Phil recorded them.</p>{body}</section>', 'Maps of Preston Capes and Little Preston, with the recorded residents of each house and farm.')
+    page('houses/index.html', 'Houses and farms', f'<h1>Houses and farms</h1><p class="sub">Who lived where, with the number of recorded residents. House names are as they appear in the original records.</p>{body}</section>', 'Maps of Preston Capes and Little Preston, with the recorded residents of each house and farm.')
 
     # churchyard, charts and records
     yard, buried = graves.body(P, link)
@@ -220,26 +225,31 @@ def main():
     page('index.html', 'Preston Capes Genealogy', f'''<h1>Find the people of Preston Capes</h1>
 <p class="lead">{len(entries):,} people who were born, married, lived or died in one Northamptonshire village, from the Middle Ages to this century, and the families they belonged to.</p>{SEARCH}
 <div id="browse"><p class="teaser">In 1856, more than 40 villagers sailed together for New Zealand. <a href="/history/#voyage">Read their story</a></p><figure class="photo"><img class="view" src="/assets/cropped-header.jpg" width="940" height="198" alt="Fields and hedgerows under a cloudy sky"><figcaption>The view from behind Preston Capes church towards Fawsley. Photo by David Wilkinson, from the <a href="https://www.prestoncapes.org.uk/">Preston Capes village website</a>.</figcaption></figure>
+<section><h2>Original records</h2><p>The biographies, homes and sources on people’s pages come from a set of documents about the parish. <a href="/originals/">Read the original records</a></p></section>
 <section><h2>Largest families</h2><ul class="names">{''.join(f'<li><a href="/surnames/{k}.html">{e(label[k])}</a> <span>{len(by[k])}</span></li>' for k, _ in big)}</ul><p><a href="/surnames/">All {len(by):,} surnames</a></p></section>
 <section><h2>Houses with the most residents</h2><ul class="names wide">{''.join(f'<li><a href="{hurl(k)}">{e(k[0])}</a> <span>{len({r[0]["id"] for r in houses[k]})}</span></li>' for k in hs)}</ul><p><a href="/houses/">All {len(houses)} houses and farms</a></p></section></div>''',
-         'Search the people of Preston Capes, Northamptonshire: family trees, biographies, houses and sources, from the research of Phil Harris.', 'home', script=True)
+         'Search the people of Preston Capes, Northamptonshire: family trees, biographies, houses and sources.', 'home', script=True)
     mb = (OUT/'download/preston-capes.ged').stat().st_size / 1e6
-    pdfs = ''.join(f'<a href="/assets/ABC-PDFs/{l}.pdf">{l}</a>' for l in 'ABCDEFGHIJKLMNOPQRSTUVWXYZ')
+    pdfs = ''.join(f'<a href="/assets/ABC-PDFs/{l}.pdf">{l}</a>' for l in 'ABCDEFGHIJKLMNOPQRSTUVWY')   # the X and Z files have no entries
+    page('originals/index.html', 'Original records', f'''<h1>Original records</h1><p class="lead">Biographies of the people of Preston Capes, with their families, homes and sources.</p>
+<section><h2>Choose the first letter of a surname</h2><nav class="jump letters" aria-label="Original records by surname, PDF">{pdfs}</nav><p class="note">Each letter opens a PDF. Entries are in alphabetical order by surname. A woman who married may be listed under either surname, with a pointer from the other.</p></section>
+<section><h2>Looking for one person?</h2><p><a href="/">Search for their name</a>. Their page links to these documents, in most cases at the right page. If your phone or browser opens the first page instead, use the page number beside the link.</p></section>
+<section><h2>If the two disagree</h2><p>The PDFs are a later edition than the files used to build the pages on this site, so some entries have fuller dates or details. Where they differ, go by the PDF.</p></section>''', 'Read the original records of the people of Preston Capes as PDFs, by first letter of surname.')
     page('download/index.html', 'Download', f'''<h1>Download</h1><section><h2>The family tree</h2>
 <p><a class="button" href="/download/preston-capes.ged" download>Download the GEDCOM file</a> <span class="life">{mb:.1f} MB, {len(P):,} people in {len(F):,} families</span></p>
 <p>GEDCOM is the format family history programs use to exchange trees. This file uses version 7, the current standard, so you need a program that can import GEDCOM 7. If yours reports an unknown version, look for an update.</p>
 <p>The file passes a GEDCOM 7 validator but has not been tried in every program. If it does not open properly in yours, please <a href="/about/">get in touch</a> and say which program you used.</p>
-<p>Each person’s notes hold Phil’s original wording. Some parents were worked out from names and dates; those links say “inferred” in the file. <a href="/about/#inferred">How links were made</a></p></section>
-<section><h2>Phil’s original documents</h2><p>The research as Phil wrote it, one PDF for each letter of the alphabet.</p><nav class="jump" aria-label="PDF documents">{pdfs}</nav></section>
-<section><h2>Using the data</h2><p>The research is dedicated to the public domain under <a href="https://creativecommons.org/publicdomain/zero/1.0/">CC0</a>. You may use it freely. Please credit Phil Harris.</p></section>''', 'Download the Preston Capes family tree as a GEDCOM 7 file, or the original documents as PDFs.')
+<p>Each person’s notes hold the original wording of the research. Some parents were worked out from names and dates; those links say “inferred” in the file. <a href="/about/#inferred">How links were made</a></p></section>
+<section><h2>The original records</h2><p>The documents behind the tree are PDFs, one for each letter. <a href="/originals/">Read the original records</a></p></section>
+<section><h2>Using the data</h2><p>The research is dedicated to the public domain under <a href="https://creativecommons.org/publicdomain/zero/1.0/">CC0</a>. You may use it freely. Please credit Phil Harris.</p></section>''', 'Download the Preston Capes family tree as a GEDCOM 7 file.')
     inf = sum('inferred' in c['evidence'] for f in F.values() for c in f['children']); tot = sum(len(f['children']) for f in F.values())
-    page('about/index.html', 'About', f'''<h1>About this site</h1><section><p>Phil Harris collected the genealogical information on this site. Jeremy Conlin maintains the site to preserve the work Phil has done.</p>
+    page('about/index.html', 'About', f'''<h1>About this site</h1><section><p>Phil Harris collected the genealogical information on this site. Jeremy Conlin maintains the site to preserve that work.</p>
 <p>If you have more information, or have found a mistake, please <a href="mailto:jlconlin@me.com">email Jeremy</a>. Include the reference shown at the foot of the person’s page.</p></section>
-<section><h2>Reading the pages</h2><p>Text in this typeface was written for the site or worked out from the research.</p><p class="phil">Text in this typeface is Phil’s own wording.</p>
+<section><h2>Reading the pages</h2><p>Text in this typeface was written for the site or worked out from the research.</p><p class="phil">Text in this typeface is the original wording of the research.</p>
 <p>“Before 1750” at the start of someone’s life means they were born by then. “After 1776” at the end means that is the last year they appear in the records.</p>
-<p>“Present” means at the time Phil wrote the entry, not today.</p></section>
-<section id="inferred"><h2>How family links were made</h2><p>Phil wrote one entry for each person. A computer program joined them into families by comparing the parents, spouses, children and dates that the entries name.</p>
-<p>Of {tot:,} links between a child and their parents, {inf:,} are partly inferred. In most of these, Phil listed a child under one parent, and the other is assumed to be that parent’s only known spouse. These are marked on the child’s page. Check them against the sources before relying on them.</p>
+<p>“Present” means at the time the entry was written, not today.</p></section>
+<section id="inferred"><h2>How family links were made</h2><p>The original records have one entry for each person. A computer program joined them into families by comparing the parents, spouses, children and dates that the entries name.</p>
+<p>Of {tot:,} links between a child and their parents, {inf:,} are partly inferred. In most of these, a child is listed under one parent, and the other is assumed to be that parent’s only known spouse. These are marked on the child’s page. Check them against the sources before relying on them.</p>
 <p>Where it was unclear whether two mentions meant the same person, they were kept apart, so some people may appear twice.</p></section>''', 'About the Preston Capes genealogy research by Phil Harris and how the family tree was made.')
     page('404.html', 'Page not found', '<h1>Page not found</h1><p>That page does not exist. <a href="/">Search for a person</a> or <a href="/surnames/">browse the surnames</a>.</p>', index=False)
 
