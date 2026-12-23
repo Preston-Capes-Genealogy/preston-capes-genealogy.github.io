@@ -1,2 +1,32 @@
-# preston-capes-genealogy.github.io
-Website
+# Preston Capes Genealogy website
+
+The site and combined family tree built from Phil Harris's research on the people of Preston Capes, Northamptonshire. Phil's original Word files live in the separate [Surnames](https://github.com/Preston-Capes-Genealogy/Surnames) repository and are never edited.
+
+## How it fits together
+
+1. `family-tree/export.py` reads the Word files, links people into families, applies `family-tree/corrections.csv`, and writes `family-tree/output/`: the GEDCOM 7 file, `people.json` (used by the website) and `review.csv` (doubtful points worth checking). It needs a Mac, because it uses `textutil`, and the Surnames repository cloned beside this one.
+2. `build_site.py` turns `people.json` into the website in `_site/`. It runs anywhere with Python 3 and stops if any internal link is broken.
+
+```bash
+python3 family-tree/export.py
+python3 build_site.py
+python3 -m http.server 8000 --directory _site
+```
+
+## Correcting the tree
+
+Add a row to `family-tree/corrections.csv`, then run both scripts. Never edit the files in `output/`, because they are overwritten. Each person's reference is at the foot of their page. References starting with X are people Phil mentions who have no entry of their own.
+
+| action | id | other | value | meaning |
+|---|---|---|---|---|
+| `set` | person | `given`, `surname`, `dates` or `sex` | new value | Change a detail. Write dates as Phil does, for example `1704-1765`. |
+| `same` | person to keep | X person to remove | | These two are one person. |
+| `parents` | child | `father+mother` | | Replace the child's parents. One parent alone is allowed. |
+| `no-parents` | child | | | Remove a wrong parent link. |
+| `married` | person | spouse | | Add a couple. |
+
+Use the `reason` column to say why, and where the evidence is.
+
+## Publishing
+
+`.github/workflows/pages.yml` builds and publishes the site when `master` is pushed. Before the first push, set the repository's Settings > Pages > Source to "GitHub Actions"; the old branch-based setting cannot build this site.
