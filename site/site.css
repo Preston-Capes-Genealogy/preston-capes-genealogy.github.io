@@ -101,7 +101,7 @@ a.node:hover{background:#eef6e8}
 details{margin-top:.6rem;font-size:1rem}summary{cursor:pointer;color:var(--mag)}details table{width:auto;margin-top:.6rem}details th,details td{padding-right:2rem}
 #tip{position:fixed;z-index:3;background:var(--ink);color:#fff;font-size:1rem;padding:.35rem .7rem;border-radius:4px;pointer-events:none;max-width:18rem}
 .records{list-style:none;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(24rem,100%),1fr));gap:1.4rem 3rem;margin:0}.records h3{margin:0 0 .2rem;font-size:1.15rem}.records p{margin:0}
-.teaser{margin:1.8rem 0 0}.teaser+.view{margin-top:1.2rem}
+.teaser{margin:1.8rem 0 0}.photo{margin:1.2rem 0 0}.photo .view{margin:0}.photo figcaption{margin-top:.6rem;color:var(--soft)}
 
 @media (max-width:44rem){
  .map.wide,.wideonly{display:none}.map.narrow{display:block}.chart svg.wide{display:none}.chart svg.narrow{display:block}.multi{grid-template-columns:1fr}
