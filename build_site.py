@@ -222,6 +222,7 @@ def main():
     page('download/index.html', 'Download', f'''<h1>Download</h1><section><h2>The family tree</h2>
 <p><a class="button" href="/download/preston-capes.ged" download>Download the GEDCOM file</a> <span class="life">{mb:.1f} MB, {len(P):,} people in {len(F):,} families</span></p>
 <p>GEDCOM is the format family history programs use to exchange trees. This file uses version 7, the current standard, so you need a program that can import GEDCOM 7. If yours reports an unknown version, look for an update.</p>
+<p>The file passes a GEDCOM 7 validator but has not been tried in every program. If it does not open properly in yours, please <a href="/about/">get in touch</a> and say which program you used.</p>
 <p>Each person’s notes hold Phil’s original wording. Some parents were worked out from names and dates; those links say “inferred” in the file. <a href="/about/#inferred">How links were made</a></p></section>
 <section><h2>Phil’s original documents</h2><p>The research as Phil wrote it, one PDF for each letter of the alphabet.</p><nav class="jump" aria-label="PDF documents">{pdfs}</nav></section>
 <section><h2>Using the data</h2><p>The research is dedicated to the public domain under <a href="https://creativecommons.org/publicdomain/zero/1.0/">CC0</a>. You may use it freely. Please credit Phil Harris.</p></section>''', 'Download the Preston Capes family tree as a GEDCOM 7 file, or the original documents as PDFs.')
