@@ -29,7 +29,7 @@ Use the `reason` column to say why, and where the evidence is.
 
 ## Links to the original records
 
-Each person's page links to the page of their entry in `assets/ABC-PDFs/`. The page numbers are in `family-tree/output/pdf-pages.json`. If the PDFs or the Word files change, run `python3 family-tree/pdf_pages.py` after `export.py`; it needs `pdftotext` (`brew install poppler`). The PDFs are a later edition than the Word files, so a few entries cannot be matched, and those people's pages link to the whole PDF.
+Each person's page links to the page of their entry in `assets/ABC-PDFs/`. The page numbers are in `family-tree/output/pdf-pages.json`. The PDFs are made from the Word files in the Surnames repository, so they match the family tree. If a Word file changes, open it in Word, save it as a PDF in that folder, then run `export.py`, `python3 family-tree/pdf_pages.py` and `build_site.py`. `pdf_pages.py` needs `pdftotext` (`brew install poppler`). Word fills in the “Last update” line with today's date when it opens a file, so set it to the right date before saving the PDF. Before December 2026 the site had later PDFs, made in 2014 and 2015, which did not match the tree. They are in the Git history at commit `1f72904`.
 
 ## Placing a house on the map
 

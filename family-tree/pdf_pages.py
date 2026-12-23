@@ -1,8 +1,7 @@
 """Find the PDF page of each person's original entry. Writes output/pdf-pages.json. Needs pdftotext (brew install poppler).
 
-References number the entries in document order, so names are matched in that order. Entries whose names differ
-between the PDF and the Word file (they are different editions) are given a page only when the wording, or a very
-similar name with the same surname, is found there. The rest get no page number, and the site links to the whole PDF."""
+The PDFs are made from the same Word files as the tree, and references number the entries in document order, so
+names are matched in that order. Any entry without a match gets no page number, and the site links to the whole PDF."""
 import collections as C, difflib, json, re, subprocess
 from pathlib import Path
 
