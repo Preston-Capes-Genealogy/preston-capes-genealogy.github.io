@@ -290,22 +290,31 @@ implausible parent age,W0555,Mary WOODCOCK 1685-1769,father W0561 aged 12
 implausible parent age,W0563,Sarah WOODCOCK 1651-1715,mother W0551 aged 51
 implausible parent age,X00744517,FRENCH died before 1911,mother F0213 aged 80
 implausible parent age,X16780566,Judith BATES living 1805,mother H0081 aged 57
+implausible parent age,X20745873,Marjorie HOLTON born 29 Jul 1903,mother R0130 aged 63
 implausible parent age,X23611365,Jane GOSTELOW 1830-1841>,mother W0361 aged 51
 implausible parent age,X40659684,SPENCER died before 1911,mother S0555 aged 69
 implausible parent age,X40712256,William HAWTIN 1799-1799>,mother N0044 aged 58
 implausible parent age,X42698400,William BURTON <1785-1795,father B0617 aged 76
 implausible parent age,X42852398,ELLIMAN died before 1911,mother E0087 aged 76
+implausible parent age,X43585761,Winifred HOLTON born 4th Qtr 1901,mother R0130 aged 61
 implausible parent age,X46089909,Stephen MANNING born 2nd Qtr 1866,mother L0130 aged -79
 implausible parent age,X48690070,Sydney Herbert HANCOCK born 4th Qtr 1900,mother B0390 aged 56
 implausible parent age,X56096147,Matthew THORNEYCROFT <1629-1662,mother T0081 aged 65
 implausible parent age,X59141807,EDWARDS died before 1911,mother E0072 aged 68
+implausible parent age,X63359605,John Turney HOLTON born 15 Dec 1906,mother R0130 aged 66
 implausible parent age,X64297506,Robert PARGITER <1557-1558,mother C0310 aged 93
+implausible parent age,X80488240,Ellen Mary HOLTON born 4th Qtr 1900,mother R0130 aged 60
 implausible parent age,X80691115,Richard KNIGHTLEY <1625-1650,father K0134 aged 84
 implausible parent age,X83667591,Mary Ann Elizabeth BOYSON bap. 23 Sep 1955,father B0413 aged 129
 implausible parent age,X87322780,William ELKINTON living 1805,mother H0080 aged 62
 implausible parent age,X87797583,ELLIMAN died before 1911,mother E0087 aged 76
 implausible parent age,X89424489,William BATES living 1805,mother H0081 aged 57
 implausible parent age,X99595439,Valentine KNIGHTLEY xxxx-1667>,father K0130 aged 88
+impossible marriage date (not used),B0151,John BARNES 1869-1891>,7 Nov 1872 against 1869-1891>
+impossible marriage date (not used),F0002,Joyce FALWELL 1724-1765,15 Nov 1724 against 1724-1765
+impossible marriage date (not used),G0069,William GARVIN <1596-1624>,9 Jun 1634 against <1596-1624>
+impossible marriage date (not used),P0220,Walter Robert PILE 1849-1907,1977 against 1849-1907
+impossible marriage date (not used),S0706,Dinah STRATFORD 1843-1849,1843 against 1843-1849
 linked parents differ from biography,B0050,John BAILEY 1758-1758>,biography says John and Elizabeth; listed by B0012 Charles BAILEY 1727-1765> and C0465 Elizabeth COX <1740-1765>
 linked parents differ from biography,B0331,Elizabeth Ann BLACKWELL 1938-1945>,biography says Samuel George and Rose Ellen; listed by B0332 George Samuel BLACKWELL 1911-1994 and Q0049 Rose Ellen QUINNEY 1911-1966>
 linked parents differ from biography,B0359,Sarah BOLEYN 1644-1644>,biography says Joan and George; listed by B0116 George BALL <1626-1644> and B0358 Joan BOLEYN <1626-1644>
@@ -473,6 +482,22 @@ sex corrected from child biography,B0254,Lloyd BEAUMONT-JONES 1922-1989,"B0254 f
 sex corrected from child biography,B0515,Francis BROWN <1686-1733,"B0515 father, S0150 mother of B0510"
 sex corrected from child biography,D0098,Hercules DEANES <1607-1657>,"D0098 father, G0395 mother of D0100"
 sex corrected from child biography,W0206,Henry WEALE <1618-1635>,"W0206 father, W0212 mother of W0209"
+spelling variants merged,B0130,Catherine BARB 1823-1903,"Catherine BARBER, spouse of S0800"
+spelling variants merged,E0014,John EARLE 1686-1719>,John EARL 1686-1719>
+spelling variants merged,N0031,Elizabeth NEWBERY 1630-1630>,Elizabeth NEWBURY 1630-1630>
+spelling variants merged,N0055,Jane NEWBERY 1633-1633>,Jane NEWBURY 1633-1633>
+spelling variants merged,N0062,Joan NEWBERY 1622-1622,Joan NEWBURY 1622-1622
+spelling variants merged,N0064,John NEWBERY 1623-1625,John NEWBURY 1623-1625
+spelling variants merged,N0074,Mary NEWBERY 1620-1656,Mary NEWBURY 1620-1656
+spelling variants merged,N0081,Nathaniel NEWBERY 1628-1628>,Nathaniel NEWBURY 1628-1628>
+spelling variants merged,N0082,Peter NEWBERY 1618-1618>,Peter NEWBURY 1618-1618>
+spelling variants merged,N0083,Peter NEWBERY 1625-1673,Peter NEWBURY 1625-1673
+spelling variants merged,N0093,Samuel NEWBERY 1626-1626>,Samuel NEWBURY 1626-1626>
+spelling variants merged,N0108,Thomas NEWBERY <1598-1668,"Thomas NEWBURY, spouse of W0259"
+spelling variants merged,N0109,Thomas NEWBERY 1617-1656>,Thomas NEWBURY 1617-1656>
+spelling variants merged,N0120,William NEWBERY 1627-1627>,William NEWBURY 1627-1627>
+spelling variants merged,S0241,Elizabeth SMITH 1787-1787>,Elizabeth SMITH 1787-1787>
+spelling variants merged,S0242,Elizabeth SMITH 1787-1787>,Elizabeth SMITH 1787-1787>
 spouse might have an entry (kept separate),A0063,Mary Joan ALLEN <1956-Present,"Geoffrey Harold HARTOP 1971: possible [(H0149 Geoffrey Harold HARTOP 1908-1991, '1908-1991')]"
 spouse might have an entry (kept separate),A0068,Thomas ALLEN 1733-1776,"Elizabeth ALLEN 1763: possible [(A0053 Elizabeth ALLEN <1715-1745, '<1715-1745'), (A0054 Elizabeth ALLEN <1731-1782, '<1731-1782'), (A0055 Elizabeth ALLEN 1760-1815, '1760-1815')]"
 spouse might have an entry (kept separate),A0148,Jane AYRES 1739-1762>,"Thomas BARRETT 25 May 1762: possible [(B0198 Thomas BARRETT <1713-1780, '<1713-1780')]"
@@ -597,7 +622,7 @@ spouse might have an entry (kept separate),W0334,Martha WILCOX <1719-1737>,"Thom
 spouse might have an entry (kept separate),W0405,Susannah WILLIS 1761/62-1850,"Henry HOLYOAKE 4 Jul 1786: possible [(H0373 Henry HOLYOAKE 1761/62-1828, '1761/62-1828')]"
 spouse might have an entry (kept separate),W0414,Emma WILLOUGHBY 1824-1890,"Thomas MARRIOTT : possible [(M0061 Thomas MARRIOTT 1855-1937, '1855-1937')]"
 spouse might have an entry (kept separate),W0519,Sarah WINTER <1776-1812>,"Robert CHAMBERLAIN 12 Jun 1794: possible [(C0106 Robert CHAMBERLAIN 1736-1812, '1736-1812')]"
-spouse might have an entry (kept separate),W0531,Elsa Phyllis WOOD <1942-1967>,"Brian Godwin WOOD 1962: possible [(W0528 Brian Godwin WOOD 1909-1967>, '1909-1967>')]"
+spouse might have an entry (kept separate),W0531,Elsa Phyllis WOOD <1942-1967>,"Brian Godwin WOOD : possible [(W0528 Brian Godwin WOOD 1909-1967>, '1909-1967>')]"
 spouse might have an entry (kept separate),W0570,Ann WRIGHT 1765/66-1838,"William WRIGHT : possible [(W0614 William WRIGHT 1776/77-1855, '1776/77-1855')]"
 spouse might have an entry (kept separate),W0579,Emm WRIGHT 1607/08-1694,"John SMITH 27 Oct 1674: possible [(S0283 John SMITH <1599-1636, '<1599-1636'), (S0284 John SMITH 1623-1623, '1623-1623'), (S0285 John SMITH 1627-1627>, '1627-1627>'), (S0286 John SMITH 1603/04-1684, '1603/04-1684'), (S0287 John SMITH 1637-1637>, '1637-1637>'), (S0288 John SMITH 1657-1674>, '1657-1674>')]"
 spouse might have an entry (kept separate),W0605,Sarah Jane WRIGHT 1850-1911>,"Henry Hammond COOPER 1876: possible [(C0429 Henry Hammond COOPER 1877-1911>, '1877-1911>')]"
@@ -606,7 +631,6 @@ spouses give different marriage dates,B0236,John BAZELEY 1804/05-1856,"(B0236 Jo
 spouses give different marriage dates,F0040,Thomas FENNEMORE 1795-1865,"(F0040 Thomas FENNEMORE 1795-1865, B0025 Elizabeth BAILEY 1798-1833): {'30 Nov 1831': B0025 Elizabeth BAILEY 1798-1833, '30 Nov 1821': F0040 Thomas FENNEMORE 1795-1865}"
 spouses give different marriage dates,H0207,Malachi HAYNES 1825-1876,"(H0207 Malachi HAYNES 1825-1876, J0132 Mary Ann JONES 1825-1861>): {'12 Jun 1845': H0207 Malachi HAYNES 1825-1876, '13 Jun 1845': J0132 Mary Ann JONES 1825-1861>}"
 spouses give different marriage dates,M0046,Beriah MARRIOTT 1862-1945,"(M0046 Beriah MARRIOTT 1862-1945, B0560 Sarah Ann Linnell BULL 1863-1911>): {'1888': B0560 Sarah Ann Linnell BULL 1863-1911>, '1890': M0046 Beriah MARRIOTT 1862-1945}"
-spouses give different marriage dates,P0220,Walter Robert PILE 1849-1907,"(P0220 Walter Robert PILE 1849-1907, B0462 Elizabeth Hermina BRICE 1855-1943): {'1877': B0462 Elizabeth Hermina BRICE 1855-1943, '1977': P0220 Walter Robert PILE 1849-1907}"
 spouses give different marriage dates,S0775,Samuel STRATFORD 1786-1822,"(S0775 Samuel STRATFORD 1786-1822, F0001 Elizabeth FACER 1784/85-1854): {'20 Jan 1809': F0001 Elizabeth FACER 1784/85-1854, '30 Jan 1809': S0775 Samuel STRATFORD 1786-1822}"
 spouses give different marriage dates,W0173,George WATSON 1762-1818,"(W0173 George WATSON 1762-1818, W0169 Hannah WATKIN 1758/59-1847): {'10 Oct 1790': W0169 Hannah WATKIN 1758/59-1847, '4 Nov 1790': W0173 George WATSON 1762-1818}"
 spouses give different marriage dates,W0179,Edward WATTS <1709-1771,"(W0179 Edward WATTS <1709-1771, L0067 Elizabeth LEESON 1707-1796): {'27 Aug 1727': L0067 Elizabeth LEESON 1707-1796, '29 Aug 1727': W0179 Edward WATTS <1709-1771}"

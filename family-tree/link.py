@@ -1,5 +1,6 @@
 """Turn parsed records into linked people and families. Every link carries the evidence it rests on."""
 import collections as C, csv, hashlib, os, re
+from difflib import SequenceMatcher
 from pathlib import Path
 from parse import parse, rows, SUR, DATES
 
@@ -76,7 +77,7 @@ class Tree:
         for p in P:
             s = t.namesex(p['given'])
             if s and not p['sure'] and s != p['sex']: p['sex'] = s
-        t.children(); t.marriages(); t.orphans(); t.correct(); t.events(); t.checks()
+        t.children(); t.marriages(); t.orphans(); t.dedupe(); t.correct(); t.events(); t.checks()
 
     def namesex(t, given):
         n = t.names[toks(given)[0]] if toks(given) else {}
@@ -117,7 +118,7 @@ class Tree:
                 continue
             g, s = m['g'], m['s']
             if g.split()[0] in ('Preston', 'In', 'At', 'He', 'She', 'They', 'St', 'The'): continue
-            r = re.split(rf"\. (?=[A-Z])|\b(?:died|buried|moved|moving|baptised|worked|left)\b", m['r'])[0]
+            r = re.split(rf"\. (?=[A-Z])|\b(?:died|buried|moved|moving|bapti[sz]ed|worked|left|born|came|became|voted|voting|exercised|cast|employed|appointed|held|owned|leased|inherited)\b", m['r'])[0]
             d = re.search(rf"\b(?:on|in|about|dated|licence being issued on) {WHEN}", r)
             lic = bool(re.search(r'licence being (issued|dated)|licence (issued|dated)', r))
             pl = re.search(r"\bat (?!the same|the parish|the age)([A-Z][^,.(]*?(?:, [A-Z][a-z]+)?)(?= on | in |,| by |\.|$| \()", r)
@@ -270,7 +271,7 @@ class Tree:
                     s = t.stub(on, os if par['nee'] or on == par['a'] else '', '', {'M': 'F', 'F': 'M'}.get(p['sex']), "named in a child's biography", anchor=pid)
                     other = s['id']
                 why = "listed by one parent; other parent named in child's biography"
-            elif not par and len(p['spouses']) == 1 and t.p[p['spouses'][0]]['stub']:
+            elif not par and len(p['spouses']) == 1 and (t.p[p['spouses'][0]]['stub'] or not rows(t.p[p['spouses'][0]], 'Children')):
                 f = next(f for f in t.fam.values() if pid in (f['husb'], f['wife']) and p['spouses'][0] in (f['husb'], f['wife']))
                 my = [y for m in f['marriages'] for y in years(m['date'])]; ky = years(kid['dates'])
                 if my and ky and my[0] <= ky[0]: other = p['spouses'][0]; why = 'listed by one parent, whose only known marriage came first (inferred)'
@@ -306,6 +307,26 @@ class Tree:
                     for x in run: t.add(A['id'], B and B['id'], x, why)
                     run = []
                 if c: run.append(c)
+
+    # ---- one person spelled two ways (NEWBERY / NEWBURY): merge only when they also share a parent or a spouse
+    def dedupe(t):
+        alike = lambda a, b: SequenceMatcher(None, norm(a), norm(b)).ratio() >= .75
+        g = C.defaultdict(list)
+        for p in t.p.values():
+            if p['given'] and years(p['dates']): g[(' '.join(toks(p['given'])), p['dates'])].append(p)
+        for ps in g.values():
+            for s in [q for q in ps if q['stub']]:
+                hit = [q for q in ps if q is not s and q['id'] in t.p and alike(q['surname'], s['surname'])
+                       and set(filter(None, q.get('famc') or ())) & set(filter(None, s.get('famc') or ()))]
+                hit.sort(key=lambda q: q['stub'])
+                if s['id'] in t.p and hit and (len(hit) == 1 or not hit[0]['stub'] and hit[1]['stub']):
+                    flag('spelling variants merged', hit[0]['id'], f"{s['given']} {s['surname']} {s['dates']}"); t.merge(hit[0]['id'], s['id'])
+        for p in list(t.p.values()):
+            for b in list(p['spouses']):
+                if b not in t.p or not t.p[b]['stub'] or not t.p[b]['surname']: continue
+                hit = [a for a in p['spouses'] if a != b and a in t.p and toks(t.p[a]['given']) == toks(t.p[b]['given']) and t.p[a]['surname'] and alike(t.p[a]['surname'], t.p[b]['surname'])]
+                if len(hit) == 1: flag('spelling variants merged', hit[0], f"{t.p[b]['given']} {t.p[b]['surname']}, spouse of {p['id']}"); t.merge(hit[0], b)
+        t.fam = {k: f for k, f in t.fam.items() if f['kids'] or (k[0] and k[1])}
 
     # ---- corrections.csv
     def correct(t):
@@ -376,6 +397,11 @@ class Tree:
 
     def checks(t):
         for k, f in t.fam.items():
+            for m in f['marriages']:       # a wedding must fall inside both adult lives
+                for i in filter(None, k):
+                    lo, hi = span(t.p[i]); y = years(m['date'])
+                    if y and lo and not t.p[i]['stub'] and (('Present' not in t.p[i]['dates'] and y[0] > hi + 1) or (y[0] < lo + 12 and not t.p[i]['dates'].startswith('<'))):
+                        flag('impossible marriage date (not used)', i, f"{m['date']} against {t.p[i]['dates']}"); m['date'] = None; break
             ds = {}
             for m in f['marriages']:
                 if m['date'] and not m['approx']: ds.setdefault(m['date'], m['by'])

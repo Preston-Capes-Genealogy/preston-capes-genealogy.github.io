@@ -5,7 +5,7 @@ The site and combined family tree built from Phil Harris's research on the peopl
 ## How it fits together
 
 1. `family-tree/export.py` reads the Word files, links people into families, applies `family-tree/corrections.csv`, and writes `family-tree/output/`: the GEDCOM 7 file, `people.json` (used by the website) and `review.csv` (doubtful points worth checking). It needs a Mac, because it uses `textutil`, and the Surnames repository cloned beside this one.
-2. `build_site.py` turns `people.json` into the website in `_site/`. It runs anywhere with Python 3 and stops if any internal link is broken.
+2. `build_site.py` turns `people.json` into the website in `_site/`. It runs anywhere with Python 3 and stops if any internal link is broken. The charts and stories on the Village records page come from `stats.py`. If a correction changes a record holder, the build prints `CHECK THE RECORDS PAGE`, and the wording there needs updating.
 
 ```bash
 python3 family-tree/export.py

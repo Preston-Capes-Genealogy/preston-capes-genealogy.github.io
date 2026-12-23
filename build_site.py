@@ -2,6 +2,7 @@
 """Build the website into _site/ from family-tree/output/people.json. Standard library only."""
 import collections as C, html, json, re, shutil, unicodedata
 from pathlib import Path
+import stats
 
 ROOT = Path(__file__).resolve().parent
 OUT = ROOT / '_site'
@@ -44,7 +45,7 @@ def parents(p):
     return (P.get(f['husband']), P.get(f['wife'])) if f else (None, None)
 def firstyear(p): return (years(p['dates']) or [9999])[0]
 
-NAV = [('/', 'Search'), ('/surnames/', 'Surnames'), ('/houses/', 'Houses and farms'), ('/download/', 'Download'), ('/about/', 'About')]
+NAV = [('/', 'Search'), ('/surnames/', 'Surnames'), ('/houses/', 'Houses and farms'), ('/records/', 'Village records'), ('/download/', 'Download'), ('/about/', 'About')]
 def page(path, title, body, desc='', cls='', script=False, index=True):
     here = '/' + re.sub(r'index\.html$', '', path)
     nav = ''.join(f'<a href="{u}"{" aria-current=page" if u == here else ""}>{t}</a>' for u, t in NAV)
@@ -195,12 +196,17 @@ def main():
         body += f'<section><h2>{v}</h2><ul class="names wide">' + ''.join(f'<li><a href="{hurl(k)}">{e(k[0])}</a> <span>{len({r[0]["id"] for r in houses[k]})}</span></li>' for k in ks) + '</ul></section>'
     page('houses/index.html', 'Houses and farms', f'<h1>Houses and farms</h1><p class="sub">Who lived where, with the number of recorded residents. House names are as Phil recorded them.</p>{body}', 'Residents of the houses and farms of Preston Capes and Little Preston.')
 
+    # charts and records
+    body, warn = stats.village(P, DATA['families'], link)
+    for x in warn: print('CHECK THE RECORDS PAGE:', x)
+    page('records/index.html', 'Village records', body, 'Population, weddings, lifetimes, record holders and stories from four centuries of Preston Capes.')
+
     # home, download, about
     big = C.Counter({k: len(v) for k, v in by.items()}).most_common(24)
     hs = sorted(houses, key=lambda k: -len({r[0]['id'] for r in houses[k]}))[:12]
     page('index.html', 'Preston Capes Genealogy', f'''<h1>Find the people of Preston Capes</h1>
 <p class="lead">{len(entries):,} people who were born, married, lived or died in one Northamptonshire village, from the Middle Ages to this century, and the families they belonged to.</p>{SEARCH}
-<div id="browse"><img class="view" src="/assets/cropped-header.jpg" width="940" height="198" alt="Fields and hedgerows under a cloudy sky">
+<div id="browse"><p class="teaser">In 1856, more than 40 villagers sailed together for New Zealand. <a href="/records/">See the village records</a></p><img class="view" src="/assets/cropped-header.jpg" width="940" height="198" alt="Fields and hedgerows under a cloudy sky">
 <section><h2>Largest families</h2><ul class="names">{''.join(f'<li><a href="/surnames/{k}.html">{e(label[k])}</a> <span>{len(by[k])}</span></li>' for k, _ in big)}</ul><p><a href="/surnames/">All {len(by):,} surnames</a></p></section>
 <section><h2>Houses with the most residents</h2><ul class="names wide">{''.join(f'<li><a href="{hurl(k)}">{e(k[0])}</a> <span>{len({r[0]["id"] for r in houses[k]})}</span></li>' for k in hs)}</ul><p><a href="/houses/">All {len(houses)} houses and farms</a></p></section></div>''',
          'Search the people of Preston Capes, Northamptonshire: family trees, biographies, houses and sources, from the research of Phil Harris.', 'home', script=True)
